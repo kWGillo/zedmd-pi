@@ -2,6 +2,64 @@
 
 Tutte le modifiche rilevanti del progetto.
 
+## [17.4.23]
+
+### La cartella delle feste
+
+*«Voglio creare una sottocartella nei media che si chiama Santa. In questa
+cartella voglio caricare le gif natalizie. Voglio che ci sia un flag per poter
+decidere se visualizzare tutte le gif o immagini presenti, solo quelle di
+natale o entrambe mandandone una di un tipo e una di un altro. Vorrei anche
+poter stabilire in che periodo farle vedere.»*
+
+Tutto nella pagina Media, in un modulo suo:
+
+| | |
+|---|---|
+| **cartella** | una sottocartella della libreria, di serie `Santa` |
+| **nel periodo mostra** | tutto (feste comprese) · solo le feste · una per tipo, a turno |
+| **periodo** | giorno e mese, di serie 01-12 → 06-01 |
+
+Il periodo si scrive senza anno, perché il Natale torna — e per la stessa
+ragione **può scavalcare capodanno**: dal primo dicembre al sei gennaio è un
+intervallo che passa per il primo dell'anno, e un confronto ingenuo
+risponderebbe che non contiene nessun giorno.
+
+E la regola che non era nella richiesta ma è il motivo per cui la richiesta
+esiste: **fuori dal periodo quella cartella non si apre affatto**, qualunque
+sia il modo. Senza, una libreria con dentro `Santa` mostrerebbe pupazzi di neve
+a luglio, e allora tanto valeva tenere tutto in un mucchio solo. Chi quella
+cartella non ce l'ha non si accorge di niente, e accendendo la manopola la
+cartella viene creata: la cosa successiva che si vuole fare è metterci dentro
+le gif.
+
+### Il fatto storico si legge fino in fondo
+
+*«Quando vengono visualizzati fatti storici, il display cambia praticamente
+subito e non si ha mai il tempo di leggere quanto scritto.»*
+
+Vero, e l'ho rotto io con la finezza della 17.4.20.
+
+Il paragrafo dell'«accadde oggi» sale a **dodici pixel al secondo**, e dodici
+pixel sono un numero tarato sul pannello: su 64 righe, dodici pixel sono una
+riga di testo. Su una tela nove volte più fine la riga è alta nove volte tanto
+— ma la velocità era rimasta dodici. Il testo scorreva nove volte più lento
+dentro una schermata che dura al massimo venti secondi: se ne leggeva un
+quinto, e poi si cambiava schermata.
+
+Quello che deve restare costante non sono i pixel al secondo: sono le **righe**
+al secondo. Misurato sullo stesso fatto storico, prima e dopo:
+
+| tela | serviva | adesso serve |
+|---|---|---|
+| 256×64 (pannello) | 13,2 s | 13,2 s |
+| 768×192 (finezza 3) | 34,6 s | 14,2 s |
+| 2304×576 (finezza 9) | 95,3 s | 14,1 s |
+
+E non era solo lì: i compleanni, le scadenze, i banner e la riga lunga del
+radar scorrono tutti in pixel al secondo e avevano lo stesso difetto. Adesso il
+metro è uno solo — `sources.base.fattore_tela` — e lo usano tutti.
+
 ## [17.4.22]
 
 ### Il player che non compariva

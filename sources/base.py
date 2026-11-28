@@ -7,6 +7,28 @@ Una sorgente non tocca mai il pannello: dichiara se ha qualcosa da mostrare
 import i18n
 
 
+# La tela del pannello, che e' il metro di tutto: i corpi dei caratteri, i
+# margini e le velocita' di scorrimento sono tarati su queste misure, e da
+# qui si ricava quanto e' piu' grande la tela di adesso.
+TELA_METRO = (256, 64)
+
+
+def fattore_tela(larghezza):
+    """Quante volte questa tela e' piu' grande di quella del pannello.
+
+    Serve a tutto quello che e' tarato in **pixel**: con la finezza della
+    17.4.20 una sorgente puo' disegnare su una tela nove volte piu' grande, e
+    un numero di pixel che sul pannello voleva dire una cosa li' ne vuole
+    dire un'altra. I corpi dei caratteri questa moltiplicazione la fanno gia'
+    da se'; le velocita' di scorrimento no, e si vedeva: a nove volte i pixel
+    il testo scorreva nove volte piu' lento, cioe' non si leggeva mai.
+    """
+    try:
+        return max(0.05, float(larghezza) / TELA_METRO[0])
+    except (TypeError, ValueError, ZeroDivisionError):   # pragma: no cover
+        return 1.0
+
+
 def lingua_del_pannello(cfg):
     """La lingua delle parole che finiscono sul vetro.
 
@@ -58,6 +80,13 @@ class Source:
         self.width = width
         self.height = height
         self.enabled = False
+
+    @property
+    def fattore(self):
+        """Quante volte la tela di questa sorgente e' piu' grande del
+        pannello. Vedi `fattore_tela`: lo usano le velocita' di
+        scorrimento, che sono in pixel al secondo."""
+        return fattore_tela(self.width)
 
     # ------------------------------------------------------------------ lingua
 

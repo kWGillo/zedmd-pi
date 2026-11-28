@@ -120,7 +120,13 @@ Due numeri diversi da quelli dello scorrimento di lato, e per forza:
 
 - **dodici pixel al secondo** invece di trenta. Di lato si inseguono le
   lettere, in verticale si leggono righe intere: a questa velocità una riga
-  alta quattordici pixel resta leggibile per più di un secondo mentre sale;
+  alta quattordici pixel resta leggibile per più di un secondo mentre sale.
+  Dodici pixel sono **sulla tela del pannello**: su una tela più fine (la
+  finezza della 17.4.20) si moltiplicano, perché quello che deve restare
+  costante sono le *righe* al secondo, non i pixel. Prima della 17.4.23 non
+  si moltiplicavano, e a tela piena il fatto storico scorreva nove volte più
+  lento dentro una schermata che dura venti secondi: se ne leggeva un quinto
+  e poi si cambiava;
 - **tre secondi di pausa in cima** invece di uno. Quando la salita si ferma,
   le ultime righe sono appena arrivate e sono proprio quelle che nessuno ha
   ancora letto.

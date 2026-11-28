@@ -24,7 +24,10 @@ un interruttore anche in Home Assistant.
   quando non ha da dire niente nessun altro, c'è lui.
 - **Media Player** — foto e video a rotazione dalla libreria, con intervallo
   casuale. Libreria raggiungibile via SMB e via upload dalla web UI. Supporta
-  anche il materiale Pixelcade, utilizzabile a prescindere da Batocera.
+  anche il materiale Pixelcade, utilizzabile a prescindere da Batocera. Una
+  sottocartella può essere dichiarata **cartella delle feste** (di solito
+  `Santa`): quello che c'è dentro si vede soltanto nel periodo scelto, e nel
+  periodo si decide se mostrare tutto, solo le feste o una per tipo a turno.
 - **Air Radar** — gli aerei in transito entro un raggio da una coordinata GPS,
   tramite le API pubbliche ADS-B della comunità, con le sigle tradotte in nomi
   leggibili e un registro CSV dei passaggi.

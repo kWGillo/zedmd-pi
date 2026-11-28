@@ -54,6 +54,7 @@ from sources import (DOOM_PULSANTI, DOOM_TASTI, FIELD_LIST, GB_PULSANTI,
                      palette_scelte,
                      gruppi, invalidate_scan, is_supported, joystick,
                      normalize_list, scan_media, have_ffmpeg, tastiere, usable)
+import sources.media as media_mod
 from version import __version__
 
 # Ogni quanto la pagina della gestione media dice che c'e' ancora qualcuno.
@@ -739,8 +740,62 @@ def create_app(runtime):
             media_dir=elenco["media_dir"], ffmpeg=have_ffmpeg(),
             pulizia={"ultimo": runtime.pulitore.ultimo,
                      "cartelle": pulizia.cartelle(cfg)},
+            feste=_stato_feste(),
             result=request.args.get("result", ""),
             status=runtime.media.status(current_language()), page="media")
+
+    def _stato_feste():
+        """Quanti contenuti ci sono nella cartella delle feste, e se e' il
+        momento. Serve alla pagina per dire com'e' messa invece di lasciare
+        indovinare."""
+        import datetime
+
+        conf = (cfg["mediaplayer"].get("natale") or {})
+        cartella = conf.get("cartella") or media_mod.NATALE_PREDEFINITA
+        feste, _resto = media_mod.natalizi_e_altri(
+            cfg["mediaplayer"]["media_dir"], cartella)
+        return {
+            "cartella": cartella,
+            "quanti": len(feste),
+            "dentro": media_mod.nel_periodo(
+                datetime.date.today(),
+                conf.get("da", media_mod.NATALE_DA),
+                conf.get("a", media_mod.NATALE_A)),
+        }
+
+    @app.route("/api/media/feste", methods=["POST"])
+    def api_media_feste():
+        """La cartella delle feste: acceso, quale, come e quando.
+
+        Endpoint suo, come la fascia oraria: salvare la riproduzione non
+        deve azzerare il periodo, e viceversa.
+        """
+        conf = cfg["mediaplayer"].setdefault("natale", {})
+        conf["enabled"] = request.form.get("feste_enabled") == "on"
+        nome = (request.form.get("feste_cartella") or "").strip()
+        # Una sottocartella, non un percorso: niente barre e niente salti
+        # all'indietro, perche' questo nome finisce dentro un `join`.
+        nome = re.sub(r"[/\\]+", " ", nome).replace("..", "").strip()
+        conf["cartella"] = nome[:64] or media_mod.NATALE_PREDEFINITA
+        modo = (request.form.get("feste_modo") or "alterna").strip().lower()
+        conf["modo"] = modo if modo in media_mod.NATALE_MODI else "alterna"
+        for campo, chiave, difetto in (("feste_da", "da", media_mod.NATALE_DA),
+                                       ("feste_a", "a", media_mod.NATALE_A)):
+            scritto = (request.form.get(campo) or "").strip()
+            mese_giorno = media_mod._giorno_e_mese(scritto, None)
+            conf[chiave] = scritto if mese_giorno else difetto
+        if conf["enabled"]:
+            # La cartella si crea da sola: chi accende questa manopola la
+            # prossima cosa che vuole fare e' metterci dentro le gif, e
+            # trovarla gia' li' gli risparmia un giro di terminale.
+            try:
+                os.makedirs(os.path.join(cfg["mediaplayer"]["media_dir"],
+                                         conf["cartella"]), exist_ok=True)
+            except OSError as exc:                # pragma: no cover
+                print("[media] cartella delle feste non creata: %s" % exc)
+        media_mod.invalidate_scan()
+        dmdconf.save()
+        return redirect(url_for("page_media"))
 
     @app.route("/api/pulizia", methods=["POST"])
     def api_pulizia():

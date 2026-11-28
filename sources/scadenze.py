@@ -168,10 +168,14 @@ class ScadenzeSource(Source):
     # --------------------------------------------------------------- disegno
 
     def _velocita(self):
+        # In pixel al secondo sulla tela del pannello: su una tela piu' fine
+        # (17.4.20) si moltiplica, se no il titolo lungo scorre tante volte
+        # piu' lento quanto e' fine la tela. Vedi `sources.base.fattore_tela`.
         try:
-            return max(5, min(120, int(self.conf().get("speed", 40))))
+            scelta = max(5, min(120, int(self.conf().get("speed", 40))))
         except (TypeError, ValueError):
-            return 40
+            scelta = 40
+        return scelta * self.fattore
 
     def _disegna(self):
         voce = self._voce

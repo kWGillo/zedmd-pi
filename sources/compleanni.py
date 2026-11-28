@@ -196,7 +196,12 @@ class BirthdaysSource(Source):
         testo = frase(voce, cfg.get("show_age", True), lingua)
         strip = self._striscia(testo, cfg)
 
-        velocita = max(10, int(cfg.get("speed", 40)))
+        # La velocita' e' in pixel al secondo **sulla tela del
+        # pannello**: su una tela piu' fine (17.4.20) gli stessi pixel
+        # sono una frazione della riga, e il testo scorrerebbe tante
+        # volte piu' lento quanto e' fine la tela. Vedi
+        # `sources.base.fattore_tela`.
+        velocita = max(10, int(cfg.get("speed", 40))) * self.fattore
         fps = 30
         passo = velocita / float(fps)
 

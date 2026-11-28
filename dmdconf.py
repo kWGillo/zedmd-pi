@@ -302,6 +302,29 @@ DEFAULTS = {
         "quota_animazioni": 60,
         "scale_mode": "fit",
         "pixel_art": True,
+        # **La cartella delle feste.** Una sottocartella della libreria --
+        # di solito `Santa` -- con dentro le gif natalizie, e un periodo in
+        # cui farle vedere. Fuori dal periodo quella cartella non si apre:
+        # e' tutto il senso di averla separata, perche' un pupazzo di neve a
+        # luglio non lo vuole nessuno.
+        #
+        # Dentro il periodo decide `modo`:
+        #   tutto    la libreria intera, feste comprese, mescolate
+        #   solo     soltanto la cartella delle feste
+        #   alterna  una di qua e una di la', a turno
+        #
+        # Le date sono giorno e mese senza anno, perche' il Natale torna, e
+        # per la stessa ragione il periodo puo' scavalcare l'anno.
+        #
+        # Chi non ha quella cartella non si accorge di niente: senza file
+        # dentro, il Media Player fa esattamente quello che faceva prima.
+        "natale": {
+            "enabled": True,
+            "cartella": "Santa",
+            "modo": "alterna",
+            "da": "01-12",
+            "a": "06-01",
+        },
         # Fascia oraria del Media Player, con la stessa forma di Night mode.
         # Il flag spento — cioe' il predefinito — vuol dire "lavora sempre":
         # chi aggiorna non si accorge di niente.

@@ -3847,6 +3847,32 @@ Storico:
        cento volte piu' lento, racchetta a scatti, e un FUOCO breve non lo
        vedeva nessuno. Una prova nuova confronta il primo fotogramma con
        gli altri, in tutti i giochi.
+  17.4.23 **La cartella delle feste, e il fatto storico che si legge.**
+       *«Voglio una sottocartella nei media che si chiama Santa con dentro
+       le gif natalizie, un flag per decidere se far vedere tutto, solo
+       quelle di Natale o entrambe una per tipo, e poter stabilire in che
+       periodo.»* C'e': `mediaplayer.natale`, con la cartella, il modo
+       (`tutto`, `solo`, `alterna`) e il periodo in giorno e mese -- che
+       puo' scavalcare capodanno, perche' dal primo dicembre al sei gennaio
+       si passa per il primo dell'anno.
+       La regola che non era stata chiesta ma e' il motivo di tutto:
+       **fuori dal periodo quella cartella non si apre affatto**, qualunque
+       sia il modo. Senza, una libreria con dentro Santa mostrerebbe pupazzi
+       di neve a luglio, e allora tanto valeva tenere tutto in un mucchio.
+       Chi quella cartella non ce l'ha non si accorge di niente.
+       *«Quando vengono visualizzati fatti storici, il display cambia
+       praticamente subito e non si ha mai il tempo di leggere.»* Vero, e
+       l'ho rotto io con la finezza della 17.4.20. Il paragrafo sale a
+       **dodici pixel al secondo**, un numero tarato sul pannello: dodici
+       pixel su 64 righe sono una riga di testo. Su una tela nove volte piu'
+       fine la riga e' alta nove volte tanto, e a dodici pixel al secondo
+       scorreva nove volte piu' lenta -- dentro una schermata che dura al
+       massimo venti secondi. Si leggeva un quinto del fatto.
+       Quello che deve restare costante non sono i pixel al secondo: sono le
+       **righe** al secondo. Adesso le velocita' di scorrimento si
+       moltiplicano con la tela, e non solo qui: i compleanni, le scadenze,
+       i banner e la riga del radar avevano lo stesso difetto, con lo stesso
+       metro -- `sources.base.fattore_tela`, scritto in un posto solo.
 """
 
-__version__ = "17.4.22"
+__version__ = "17.4.23"

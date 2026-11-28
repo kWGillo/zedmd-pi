@@ -210,7 +210,11 @@ class BannerSource(Source):
     def _scroll(self, entry, cfg):
         """Fa attraversare il testo da destra a sinistra, una volta sola."""
         strip = self.render_text(entry)
-        speed = max(10, int(entry["speed"]))
+        # Pixel al secondo sulla tela del pannello: con una tela piu' fine
+        # (17.4.20) si moltiplica, se no lo stesso banner impiega tante
+        # volte di piu' quanto e' fine la tela. Vedi
+        # `sources.base.fattore_tela`.
+        speed = max(10, int(entry["speed"])) * self.fattore
         fps = max(10, min(60, int(cfg.get("fps", 30))))
         step = speed / float(fps)
 

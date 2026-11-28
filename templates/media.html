@@ -109,6 +109,55 @@
   </form>
 </section>
 
+{# La cartella delle feste: un modulo suo, come la fascia oraria, perche'
+   salvare la riproduzione non deve azzerare il periodo e viceversa. #}
+<section class="card">
+  <h2>{{ t('media.feste.title') }}</h2>
+  <p class="hint">{{ t('media.feste.hint') }}</p>
+
+  <form method="post" action="{{ url_for('api_media_feste') }}">
+    <label class="check">
+      <input type="checkbox" name="feste_enabled"
+             {{ 'checked' if cfg.mediaplayer.natale.enabled }}>
+      {{ t('media.feste.acceso') }}
+    </label>
+
+    <div class="row2">
+      <div><label for="feste_cartella">{{ t('media.feste.cartella') }}</label>
+        <input type="text" id="feste_cartella" name="feste_cartella" class="mono"
+               maxlength="64" value="{{ cfg.mediaplayer.natale.cartella }}"></div>
+      <div><label for="feste_modo">{{ t('media.feste.modo') }}</label>
+        <select id="feste_modo" name="feste_modo">
+          {% for valore in ('tutto', 'solo', 'alterna') %}
+          <option value="{{ valore }}"
+                  {{ 'selected' if cfg.mediaplayer.natale.modo == valore }}>{{ t('media.feste.modo.' + valore) }}</option>
+          {% endfor %}
+        </select></div>
+    </div>
+
+    <div class="row2">
+      <div><label for="feste_da">{{ t('media.feste.da') }}</label>
+        <input type="text" id="feste_da" name="feste_da" class="mono"
+               placeholder="01-12" maxlength="5"
+               value="{{ cfg.mediaplayer.natale.da }}"></div>
+      <div><label for="feste_a">{{ t('media.feste.a') }}</label>
+        <input type="text" id="feste_a" name="feste_a" class="mono"
+               placeholder="06-01" maxlength="5"
+               value="{{ cfg.mediaplayer.natale.a }}"></div>
+    </div>
+    <p class="hint">{{ t('media.feste.periodo.hint') }}</p>
+
+    {% if feste %}
+    <p class="status">{{ t('media.feste.quanti', quanti=feste.quanti,
+                           cartella=feste.cartella) }}
+      {%- if feste.dentro %} — <strong>{{ t('media.feste.dentro') }}</strong>
+      {%- else %} — {{ t('media.feste.fuori') }}{% endif %}</p>
+    {% endif %}
+
+    <button type="submit">{{ t('common.save') }}</button>
+  </form>
+</section>
+
 {# La pulizia sta qui e non nelle Impostazioni perche' e' qui che si vedono le
    briciole: la libreria e' la cartella che i Mac sporcano. #}
 <section class="card">

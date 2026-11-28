@@ -1094,6 +1094,37 @@ STRINGS = {
     "media.scale": ("Adattamento al pannello", "Fit to panel"),
     "media.scale.fit": ("Adatta (bande nere)", "Fit (letterbox)"),
     "media.scale.fill": ("Riempi (ritaglia)", "Fill (crop)"),
+    "media.feste.title": ("La cartella delle feste", "The holiday folder"),
+    "media.feste.hint": (
+        "Una sottocartella della libreria con dentro i contenuti di Natale, e "
+        "il periodo in cui farli vedere. Fuori dal periodo quella cartella "
+        "non si apre affatto: un pupazzo di neve a luglio non lo vuole "
+        "nessuno. Senza quella cartella non cambia niente.",
+        "A subfolder of the library holding the Christmas content, and the "
+        "period when to show it. Outside that period the folder is not "
+        "opened at all: nobody wants a snowman in July. Without that folder "
+        "nothing changes."),
+    "media.feste.acceso": ("Tieni la cartella delle feste per le feste",
+                           "Keep the holiday folder for the holidays"),
+    "media.feste.cartella": ("Cartella", "Folder"),
+    "media.feste.modo": ("Nel periodo mostra", "During the period show"),
+    "media.feste.modo.tutto": ("tutto, feste comprese",
+                               "everything, holidays included"),
+    "media.feste.modo.solo": ("solo le feste", "holidays only"),
+    "media.feste.modo.alterna": ("una per tipo, a turno",
+                                 "one of each, in turn"),
+    "media.feste.da": ("Dal (giorno-mese)", "From (day-month)"),
+    "media.feste.a": ("Al (giorno-mese)", "To (day-month)"),
+    "media.feste.periodo.hint": (
+        "Giorno e mese, senza anno: il periodo pu\u00f2 scavalcare capodanno, "
+        "come 01-12 \u2192 06-01.",
+        "Day and month, no year: the period may cross new year, like "
+        "01-12 \u2192 06-01."),
+    "media.feste.quanti": (
+        "%(quanti)d contenuti in %(cartella)s",
+        "%(quanti)d items in %(cartella)s"),
+    "media.feste.dentro": ("siamo nel periodo", "we are in the period"),
+    "media.feste.fuori": ("fuori periodo", "outside the period"),
     "media.pixelart": ("Modalità pixel art — bordi netti, consigliata per il materiale Pixelcade",
                        "Pixel art mode — hard edges, recommended for Pixelcade artwork"),
     "media.files": ("File presenti", "Files present"),

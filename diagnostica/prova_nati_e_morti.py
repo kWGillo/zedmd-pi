@@ -334,6 +334,78 @@ esigi(not corta._bande,
       "un fatto corto non fa salire niente: resta fermo, come prima")
 
 
+sep("9. Il fatto storico si legge fino in fondo (17.4.23)")
+
+# *«Quando vengono visualizzati fatti storici, il display cambia
+# praticamente subito screen e non si ha mai il tempo di leggere quanto
+# scritto.»*
+#
+# Il paragrafo sale a **dodici pixel al secondo**, un numero tarato sul
+# pannello: dodici pixel, su 64 righe, sono una riga di testo. Con la
+# finezza della 17.4.20 la stessa riga e' alta nove volte tanto, e a dodici
+# pixel al secondo scorreva nove volte piu' lenta -- mentre la schermata
+# dura al massimo venti secondi. Risultato: si leggeva un quinto del fatto e
+# poi si cambiava schermata.
+#
+# Quello che deve restare costante non sono i pixel al secondo: sono le
+# **righe** al secondo.
+
+from sources.inutili import InutiliSource, TETTO_SLIDE                # noqa: E402
+
+LUNGO = ("Il presidente degli Stati Uniti John Fitzgerald Kennedy annuncia al "
+         "mondo il blocco navale di Cuba, dando inizio a quella che sara' "
+         "ricordata come la crisi dei missili e il momento piu' vicino alla "
+         "guerra nucleare della storia del Novecento, con le navi sovietiche "
+         "che si fermano a poche miglia dalla linea di blocco")
+
+
+def quanto_dura(finezza):
+    """Durata della schermata e tempo che servirebbe a leggerla tutta."""
+    sorgente = InutiliSource(dmdconf.load(), 256 * finezza, 64 * finezza)
+    sorgente.storia.eventi = lambda quando: [(1962, LUNGO)]
+    sorgente.storia.nati = lambda quando: []
+    sorgente.storia.morti = lambda quando: []
+    sorgente._running = True
+    sorgente._apri("eventi", sorgente.durata_di("eventi"))
+    banda = sorgente._bande[0]
+    serve = 1.0 + banda["massimo"] / banda["velocita"] + banda["dopo"]
+    return sorgente._durata, serve, banda
+
+
+pannello = quanto_dura(1)
+esigi(abs(pannello[0] - pannello[1]) < 0.1,
+      "sul pannello la schermata dura quanto serve a leggerla (%.1f s)"
+      % pannello[0])
+
+for finezza in (3, 9):
+    durata, serve, banda = quanto_dura(finezza)
+    esigi(serve <= TETTO_SLIDE,
+          "finezza %d: leggerlo tutto ci sta nel tetto dei venti secondi"
+          " (%.1f s)" % (finezza, serve))
+    esigi(abs(serve - pannello[1]) < 2.0,
+          "finezza %d: e ci vuole lo stesso tempo del pannello (%.1f contro"
+          " %.1f s)" % (finezza, serve, pannello[1]))
+    esigi(abs(banda["velocita"] - 12.0 * finezza) < 0.01,
+          "finezza %d: perche' la velocita' si moltiplica con la tela"
+          " (%.0f pixel al secondo)" % (finezza, banda["velocita"]))
+
+# La stessa regola vale per tutto quello che scorre, non solo per i fatti
+# storici: il metro sta in un posto solo.
+from sources.base import fattore_tela                                 # noqa: E402
+
+esigi(fattore_tela(256) == 1.0 and fattore_tela(2304) == 9.0,
+      "il metro della tela: uno sul pannello, nove su una tela nove volte"
+      " piu' fine")
+for modulo, cosa in (("sources/inutili.py", "i fatti storici"),
+                     ("sources/compleanni.py", "i compleanni"),
+                     ("sources/scadenze.py", "le scadenze"),
+                     ("sources/banner.py", "i banner"),
+                     ("sources/airradar.py", "il radar")):
+    testo = open(os.path.join(os.path.dirname(os.path.dirname(
+        os.path.abspath(__file__))), modulo), encoding="utf-8").read()
+    esigi("self.fattore" in testo,
+          "e lo usa anche quello che scorre in %s" % cosa)
+
 print()
 print("=" * 74)
 falliti = [m for ok, m in esiti if not ok]

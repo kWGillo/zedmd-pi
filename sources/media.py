@@ -18,8 +18,10 @@ raccolte scaricate da Pixelcade, tipicamente GIF animate a bassa
 risoluzione: vengono usate anche quando Batocera non e' in funzione.
 """
 
+import datetime
 import os
 import random
+import re
 import shutil
 import subprocess
 import threading
@@ -49,6 +51,7 @@ SCAN_TTL = 300.0
 _scan_lock = threading.Lock()
 _scan_cache = {}          # root -> (istante, elenco)
 _gruppi_cache = {}        # root -> (elenco, (fermi, animati))
+_natale_cache = {}        # (root, cartella) -> (elenco, (feste, resto))
 
 
 def is_supported(name):
@@ -96,9 +99,12 @@ def invalidate_scan(root=None):
         if root is None:
             _scan_cache.clear()
             _gruppi_cache.clear()
+            _natale_cache.clear()
         else:
             _scan_cache.pop(root, None)
             _gruppi_cache.pop(root, None)
+            for chiave in [c for c in _natale_cache if c[0] == root]:
+                _natale_cache.pop(chiave, None)
 
 
 def cached_count(root):
@@ -137,6 +143,69 @@ def gruppi(root):
     return divisi
 
 
+# La cartella delle feste e il periodo in cui si guarda dentro. Vedi
+# `natalizi_e_altri` e `nel_periodo`.
+NATALE_PREDEFINITA = "Santa"
+NATALE_DA = "01-12"
+NATALE_A = "06-01"
+# I tre modi, dentro il periodo. Fuori dal periodo la cartella delle feste
+# non si apre affatto: e' tutto il senso di avercela messa.
+NATALE_MODI = ("tutto", "solo", "alterna")
+
+
+def _giorno_e_mese(testo, difetto):
+    """«GG-MM», «GG/MM» o «GG.MM» -> (mese, giorno). Storto -> `difetto`."""
+    pezzi = re.split(r"[-/. ]+", str(testo or "").strip())
+    try:
+        giorno, mese = int(pezzi[0]), int(pezzi[1])
+    except (IndexError, ValueError):
+        return difetto
+    if not (1 <= mese <= 12 and 1 <= giorno <= 31):
+        return difetto
+    return (mese, giorno)
+
+
+def nel_periodo(oggi, da=NATALE_DA, a=NATALE_A):
+    """Vero se `oggi` cade nel periodo, estremi compresi.
+
+    Il periodo si scrive giorno e mese, senza anno, perche' il Natale torna:
+    e per la stessa ragione puo' **scavalcare l'anno** -- dal primo dicembre
+    al sei gennaio e' un intervallo che passa per capodanno, e un confronto
+    ingenuo direbbe che non contiene nessun giorno.
+    """
+    inizio = _giorno_e_mese(da, _giorno_e_mese(NATALE_DA, (12, 1)))
+    fine = _giorno_e_mese(a, _giorno_e_mese(NATALE_A, (1, 6)))
+    quando = (oggi.month, oggi.day)
+    if inizio <= fine:
+        return inizio <= quando <= fine
+    return quando >= inizio or quando <= fine
+
+
+def natalizi_e_altri(root, cartella=NATALE_PREDEFINITA):
+    """(contenuti della cartella delle feste, tutto il resto).
+
+    La divisione e' sul **percorso**, non sul nome del file: dentro quella
+    cartella ci sta quello che ci si mette, sottocartelle comprese.
+    """
+    files = scan_media(root)
+    nome = (cartella or "").strip().strip("/\\")
+    if not nome:
+        return [], list(files)
+    with _scan_lock:
+        entry = _natale_cache.get((root, nome))
+        if entry and entry[0] is files:
+            return entry[1]
+    dentro = os.path.join(os.path.abspath(root), nome) + os.sep
+    feste, resto = [], []
+    for percorso in files:
+        (feste if os.path.abspath(percorso).startswith(dentro)
+         else resto).append(percorso)
+    divisi = (feste, resto)
+    with _scan_lock:
+        _natale_cache[(root, nome)] = (files, divisi)
+    return divisi
+
+
 def scegli(root, quota, sorteggio=None):
     """Il prossimo contenuto da mostrare, o None se la cartella e' vuota.
 
@@ -151,7 +220,18 @@ def scegli(root, quota, sorteggio=None):
     piu' che un turno saltato, e chi ha solo PNG non deve accorgersi che
     questa manopola esiste.
     """
-    fermi, animati = gruppi(root)
+    return scegli_fra(scan_media(root), quota, sorteggio,
+                      divisi=gruppi(root))
+
+
+def scegli_fra(files, quota, sorteggio=None, divisi=None):
+    """Lo stesso sorteggio, ma su un elenco gia' scelto.
+
+    Serve alla cartella delle feste: il gruppo da cui pescare lo decide il
+    calendario, e qui si pesca e basta. Chi ha gia' la divisione fra fermi e
+    animati la passa e si risparmia il giro.
+    """
+    fermi, animati = divisi if divisi is not None else divide(files)
     if not fermi and not animati:
         return None
     sorteggio = sorteggio or random.random
@@ -181,6 +261,10 @@ class MediaPlayerSource(Source):
         self._showing = False
         self._current = None
         self._shown = 0
+        # A chi tocca, quando le feste si alternano al resto. Si tiene qui e
+        # non nella configurazione: e' il segnaposto di un giro, non una
+        # preferenza da ricordare al riavvio.
+        self._tocca_feste = True
         self._error = None
 
     # ------------------------------------------------------------------ ciclo di vita
@@ -255,7 +339,7 @@ class MediaPlayerSource(Source):
             if not self._running:
                 return
 
-            path = scegli(cfg["media_dir"], cfg.get("quota_animazioni", 60))
+            path = self._prossimo(cfg)
             if path is None:
                 self._error = None
                 continue
@@ -284,6 +368,55 @@ class MediaPlayerSource(Source):
                 # fotogrammi al secondo lo coprono in cinquanta millesimi; su
                 # un'immagine ferma restava in faccia per un paio di secondi.
                 self._dimentica()
+
+    # ------------------------------------------------------------- la scelta
+
+    def _prossimo(self, cfg):
+        """Il prossimo contenuto, tenendo conto della cartella delle feste.
+
+        *«Voglio una sottocartella che si chiama Santa con le gif natalizie,
+        un flag per decidere se far vedere tutto, solo quelle di Natale o
+        entrambe una per tipo, e poter stabilire in che periodo.»*
+
+        Fuori dal periodo la cartella delle feste **non si apre**: e' tutto
+        il senso di averla separata, e vale qualunque sia il modo -- un
+        pupazzo di neve a luglio non lo vuole nessuno. Dentro il periodo
+        decide il modo:
+
+        * `tutto`    la libreria intera, feste comprese, mescolate;
+        * `solo`     soltanto la cartella delle feste;
+        * `alterna`  una di qua e una di la', a turno.
+
+        Dove un gruppo e' vuoto si pesca dall'altro invece di saltare il
+        turno: chi non ha ancora caricato niente nella cartella non deve
+        accorgersi che questa manopola esiste.
+        """
+        root = cfg["media_dir"]
+        quota = cfg.get("quota_animazioni", 60)
+        feste_conf = cfg.get("natale") or {}
+        if not feste_conf.get("enabled", True):
+            return scegli(root, quota)
+        feste, resto = natalizi_e_altri(
+            root, feste_conf.get("cartella", NATALE_PREDEFINITA))
+        if not feste:
+            return scegli_fra(resto, quota)
+        dentro = nel_periodo(datetime.date.today(),
+                             feste_conf.get("da", NATALE_DA),
+                             feste_conf.get("a", NATALE_A))
+        if not dentro:
+            return scegli_fra(resto, quota)
+        modo = str(feste_conf.get("modo", "alterna")).strip().lower()
+        if modo not in NATALE_MODI:
+            modo = "alterna"
+        if modo == "solo":
+            return scegli_fra(feste, quota)
+        if modo == "alterna" and resto:
+            tocca = feste if self._tocca_feste else resto
+            self._tocca_feste = not self._tocca_feste
+            return scegli_fra(tocca, quota)
+        if modo == "alterna":
+            return scegli_fra(feste, quota)
+        return scegli(root, quota)
 
     # ------------------------------------------------------------------ riproduzione
 

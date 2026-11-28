@@ -97,6 +97,14 @@ OGNI_MINUTI = 30
 # una schermata che dura sei secondi non si legge: ricomincia sempre da capo e
 # viene interrotto sempre a meta'. Fermarsi alla fine vuol dire che l'ultima
 # parola resta sotto gli occhi per il tempo di leggerla.
+# **Pixel al secondo sulla tela del pannello.** Dalla 17.4.20 la tela puo'
+# essere molte volte piu' grande -- la finezza -- e allora anche questi numeri
+# si moltiplicano, perche' quello che deve restare costante e' la velocita' di
+# **lettura**: tante righe al secondo, non tanti pixel al secondo. Senza,
+# a nove volte i pixel il testo scorreva nove volte piu' lento e il fatto
+# storico non lo finiva di leggere nessuno: *«il display cambia praticamente
+# subito e non si ha mai il tempo di leggere quanto scritto»*. Vedi
+# `sources.base.fattore_tela`.
 VELOCITA = 30.0          # pixel al secondo: velocita' di lettura, non di corsa
 ATTESA_PRIMA = 1.0       # ferma all'inizio, il tempo di cominciare
 ATTESA_DOPO = 1.3        # ferma alla fine, il tempo di finire
@@ -498,7 +506,8 @@ class InutiliSource(Source):
         ImageDraw.Draw(striscia).text((0, 0), testo, font=font, fill=colore)
         self._bande.append({"striscia": striscia, "x": x, "y": y,
                             "area": area, "altezza": alta, "verso": "lato",
-                            "velocita": VELOCITA, "dopo": ATTESA_DOPO,
+                            "velocita": VELOCITA * self.fattore,
+                            "dopo": ATTESA_DOPO,
                             "massimo": larghezza - area})
         return True
 
@@ -527,7 +536,8 @@ class InutiliSource(Source):
             dis.text((0, indice * passo), riga, font=font, fill=colore)
         self._bande.append({"striscia": striscia, "x": x, "y": y,
                             "area": area, "altezza": altezza, "verso": "alto",
-                            "velocita": VELOCITA_ALTO, "dopo": ATTESA_DOPO_ALTO,
+                            "velocita": VELOCITA_ALTO * self.fattore,
+                            "dopo": ATTESA_DOPO_ALTO,
                             "massimo": max(0, striscia.height - altezza)})
         return righe[:quante]
 
