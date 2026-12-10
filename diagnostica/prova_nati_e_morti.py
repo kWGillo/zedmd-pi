@@ -350,7 +350,8 @@ sep("9. Il fatto storico si legge fino in fondo (17.4.23)")
 # Quello che deve restare costante non sono i pixel al secondo: sono le
 # **righe** al secondo.
 
-from sources.inutili import InutiliSource, TETTO_SLIDE                # noqa: E402
+from sources.inutili import (InutiliSource, TETTO_PARAGRAFO,          # noqa: E402
+                             VELOCITA_ALTO)
 
 LUNGO = ("Il presidente degli Stati Uniti John Fitzgerald Kennedy annuncia al "
          "mondo il blocco navale di Cuba, dando inizio a quella che sara' "
@@ -368,7 +369,7 @@ def quanto_dura(finezza):
     sorgente._running = True
     sorgente._apri("eventi", sorgente.durata_di("eventi"))
     banda = sorgente._bande[0]
-    serve = 1.0 + banda["massimo"] / banda["velocita"] + banda["dopo"]
+    serve = banda["prima"] + banda["massimo"] / banda["velocita"] + banda["dopo"]
     return sorgente._durata, serve, banda
 
 
@@ -379,15 +380,34 @@ esigi(abs(pannello[0] - pannello[1]) < 0.1,
 
 for finezza in (3, 9):
     durata, serve, banda = quanto_dura(finezza)
-    esigi(serve <= TETTO_SLIDE,
-          "finezza %d: leggerlo tutto ci sta nel tetto dei venti secondi"
+    esigi(serve <= TETTO_PARAGRAFO,
+          "finezza %d: leggerlo tutto ci sta nel tetto del paragrafo"
           " (%.1f s)" % (finezza, serve))
-    esigi(abs(serve - pannello[1]) < 2.0,
+    # Tolleranza: il tempo di **una** riga. Sulla tela fine l'a capo puo'
+    # cadere diverso e dare una riga in piu' o in meno, non di piu'.
+    esigi(abs(serve - pannello[1]) < 14.0 / VELOCITA_ALTO + 0.3,
           "finezza %d: e ci vuole lo stesso tempo del pannello (%.1f contro"
           " %.1f s)" % (finezza, serve, pannello[1]))
-    esigi(abs(banda["velocita"] - 12.0 * finezza) < 0.01,
+    esigi(abs(banda["velocita"] - VELOCITA_ALTO * finezza) < 0.01,
           "finezza %d: perche' la velocita' si moltiplica con la tela"
           " (%.0f pixel al secondo)" % (finezza, banda["velocita"]))
+
+sep("10. «Accadde oggi» si legge con calma (17.4.24)")
+
+# *«Continuo a vedere per poco tempo Accade oggi: non mi da' il tempo di
+# leggere fino in fondo.»* Il conto che conta e' in **parole al secondo
+# mentre il testo sale**: un testo che si muove si legge a due e mezza.
+durata, serve, banda = quanto_dura(1)
+righe_al_secondo = banda["velocita"] / 14.0
+parole_per_riga = len(LUNGO.split()) / 11.0
+esigi(righe_al_secondo * parole_per_riga <= 2.6,
+      "sul pannello si chiedono al massimo due parole e mezza al secondo"
+      " (%.1f)" % (righe_al_secondo * parole_per_riga))
+esigi(banda["prima"] >= 3.0,
+      "le tre righe ferme hanno tre secondi prima di cominciare a salire")
+esigi(abs(durata - serve) < 0.1 and durata > 20.0,
+      "e la schermata dura quanto serve, oltre il vecchio tetto di venti"
+      " secondi (%.1f s)" % durata)
 
 # La stessa regola vale per tutto quello che scorre, non solo per i fatti
 # storici: il metro sta in un posto solo.

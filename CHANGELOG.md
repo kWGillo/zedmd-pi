@@ -2,6 +2,30 @@
 
 Tutte le modifiche rilevanti del progetto.
 
+## [17.4.24]
+
+### «Accadde oggi» con il tempo di leggerlo
+
+*«Continuo a vedere per poco tempo Accade oggi: non mi da' il tempo di leggere
+fino in fondo.»*
+
+Misurato su un fatto di 54 parole (undici righe sul pannello): a 12 pixel al
+secondo si chiedeva di leggere circa quattro parole al secondo con il testo in
+movimento, dopo un solo secondo di pausa iniziale. Un testo che scorre si
+legge a due parole e mezza al secondo.
+
+| | prima | adesso |
+|---|---|---|
+| velocita' di salita | 12 px/s (0,86 righe/s) | 6 px/s (0,43 righe/s) |
+| ferma all'inizio | 1 s | 3 s |
+| ferma alla fine | 3 s | 3 s |
+| tetto della schermata | 20 s | 40 s (solo il paragrafo) |
+| durata del fatto di prova | 13 s | 24 s |
+
+Le velocita' restano moltiplicate per la finezza della tela (17.4.23). Le
+righe che scorrono di lato e le altre schermate non cambiano. Prova nuova in
+`diagnostica/prova_nati_e_morti.py`, sezione 10.
+
 ## [17.4.23]
 
 ### La cartella delle feste

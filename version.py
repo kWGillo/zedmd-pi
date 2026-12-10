@@ -3873,6 +3873,19 @@ Storico:
        moltiplicano con la tela, e non solo qui: i compleanni, le scadenze,
        i banner e la riga del radar avevano lo stesso difetto, con lo stesso
        metro -- `sources.base.fattore_tela`, scritto in un posto solo.
+  17.4.24 **«Accadde oggi» con il tempo di leggerlo.**
+       *«Continuo a vedere per poco tempo Accade oggi: non mi da' il tempo
+       di leggere fino in fondo.»* La 17.4.23 aveva sistemato le tele fini;
+       sul pannello il conto era sbagliato da prima. Un fatto di 54 parole
+       sta su undici righe, e a dodici pixel al secondo si chiedeva di
+       leggere quattro parole al secondo **mentre il testo sale**, con tre
+       righe gia' piene e un secondo solo prima che si muovessero.
+       Adesso il paragrafo sale a **mezza riga al secondo** (sei pixel sul
+       pannello, sempre moltiplicati per la finezza), resta **fermo tre
+       secondi** all'inizio, e ha un tetto suo di **quaranta secondi**: alla
+       velocita' giusta un fatto lungo ne chiede venticinque, e il tetto di
+       venti delle altre schermate l'avrebbe tagliato di nuovo. Le righe che
+       scorrono di lato e le altre schermate non cambiano.
 """
 
-__version__ = "17.4.23"
+__version__ = "17.4.24"

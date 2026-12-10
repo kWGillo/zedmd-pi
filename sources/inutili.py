@@ -124,8 +124,24 @@ ATTESA_DOPO = 1.3        # ferma alla fine, il tempo di finire
 #    alla fine, per permetterne la lettura». Quando la salita si ferma, le
 #    ultime righe sono appena arrivate e sono quelle che nessuno ha ancora
 #    letto -- un secondo non basta, tre si'.
-VELOCITA_ALTO = 12.0
+#
+# 17.4.24: *«continuo a vedere per poco tempo Accade oggi, non mi da' il
+# tempo di leggere fino in fondo»*. Misurato: un fatto di 54 parole sta su
+# undici righe da cinque parole, e a dodici pixel al secondo -- 0,86 righe
+# al secondo -- si chiedeva di leggere **quattro parole al secondo mentre il
+# testo si muove**, partendo dopo un secondo solo con tre righe gia' piene.
+# Un testo che scorre si legge a due parole e mezza al secondo, non a
+# quattro. Quindi:
+#  - **sei pixel al secondo**: mezza riga al secondo, due parole e mezza;
+#  - **tre secondi fermo all'inizio**: le tre righe che si vedono subito
+#    vanno lette prima che comincino a sparire in alto;
+#  - **un tetto suo, quaranta secondi**: con la velocita' giusta un fatto di
+#    dodici righe chiede venticinque secondi, e il tetto di venti delle
+#    altre schermate lo tagliava di nuovo, in un altro modo.
+VELOCITA_ALTO = 6.0
+ATTESA_PRIMA_ALTO = 3.0
 ATTESA_DOPO_ALTO = 3.0
+TETTO_PARAGRAFO = 40.0
 
 # Quante righe al massimo si impaginano. Non e' un troncamento travestito: un
 # fatto storico di dodici righe non esiste, e il numero sta qui perche' un
@@ -422,9 +438,10 @@ class InutiliSource(Source):
         """
         if not bande:
             return secondi
-        serve = max(ATTESA_PRIMA + b["massimo"] / b["velocita"] + b["dopo"]
-                    for b in bande)
-        return max(secondi, min(TETTO_SLIDE, serve))
+        serve = max(b.get("prima", ATTESA_PRIMA) + b["massimo"] / b["velocita"]
+                    + b["dopo"] for b in bande)
+        tetto = max(b.get("tetto", TETTO_SLIDE) for b in bande)
+        return max(secondi, min(tetto, serve))
 
     def avanza(self):
         """La schermata dopo, se ce n'e' un'altra in coda. Torna True se ha
@@ -481,7 +498,8 @@ class InutiliSource(Source):
         adesso. `passato` sono i secondi da quando la schermata e' comparsa."""
         img = base.copy()
         for banda in bande:
-            avanti = max(0.0, passato - ATTESA_PRIMA) * banda["velocita"]
+            avanti = (max(0.0, passato - banda.get("prima", ATTESA_PRIMA))
+                      * banda["velocita"])
             dove = int(min(banda["massimo"], avanti))
             larga, alta = banda["area"], banda["altezza"]
             if banda["verso"] == "alto":
@@ -537,7 +555,9 @@ class InutiliSource(Source):
         self._bande.append({"striscia": striscia, "x": x, "y": y,
                             "area": area, "altezza": altezza, "verso": "alto",
                             "velocita": VELOCITA_ALTO * self.fattore,
+                            "prima": ATTESA_PRIMA_ALTO,
                             "dopo": ATTESA_DOPO_ALTO,
+                            "tetto": TETTO_PARAGRAFO,
                             "massimo": max(0, striscia.height - altezza)})
         return righe[:quante]
 
