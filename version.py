@@ -3886,6 +3886,16 @@ Storico:
        velocita' giusta un fatto lungo ne chiede venticinque, e il tetto di
        venti delle altre schermate l'avrebbe tagliato di nuovo. Le righe che
        scorrono di lato e le altre schermate non cambiano.
+  17.4.25 **La 17.4.24, questa volta installabile.**
+       La 17.4.24 si fermava con *«archivio non integro: .DS_Store
+       mancante»*. I manifest erano stati rigenerati su un Mac, e
+       `rifai_manifest.sh` prendeva con `find` tutto quello che c'era nella
+       cartella, compreso il `.DS_Store` che il Finder ci lascia e che git
+       ignora: il manifest chiedeva un file che l'archivio non aveva. Adesso,
+       in un clone, lo script elenca i file **del progetto** secondo git, e
+       scarta comunque ogni `.DS_Store`. Il contenuto e' quello della
+       17.4.24: «Accadde oggi» sale a mezza riga al secondo, fermo tre
+       secondi all'inizio, con un tetto di quaranta.
 """
 
-__version__ = "17.4.24"
+__version__ = "17.4.25"

@@ -2,6 +2,18 @@
 
 Tutte le modifiche rilevanti del progetto.
 
+## [17.4.25]
+
+### La 17.4.24, questa volta installabile
+
+La 17.4.24 veniva rifiutata dai pannelli con *«archivio non integro: .DS_Store
+mancante»*: i manifest erano stati rigenerati su un Mac, e
+`diagnostica/rifai_manifest.sh` elencava con `find` anche il `.DS_Store` che
+git ignora e che quindi nell'archivio non c'e'. Lo script adesso, in un clone,
+prende l'elenco da git (`git ls-files --cached --others --exclude-standard`)
+e scarta comunque ogni `.DS_Store`. Nessun'altra modifica: il contenuto e'
+quello della 17.4.24.
+
 ## [17.4.24]
 
 ### «Accadde oggi» con il tempo di leggerlo

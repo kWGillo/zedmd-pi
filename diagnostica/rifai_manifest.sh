@@ -26,12 +26,27 @@ cd "$RADICE"
 
 ESCLUSI_INSTALL=".gitignore config.json dmd.service install.sh update.sh verify.sh"
 
+# I candidati. In un clone git sono **i file del progetto**, cioe' quelli che
+# git tiene o terrebbe (`--exclude-standard` rispetta `.gitignore`): il
+# pacchetto si fa da git, e un file che git ignora nel pacchetto non c'e'.
+# Con `find` la 17.4.24, rigenerata su un Mac, ha messo nei manifest il
+# `.DS_Store` della cartella: archivio «non integro» e aggiornamento
+# rifiutato su tutti i pannelli. Fuori da un clone resta `find`.
+candidati() {
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+        git ls-files --cached --others --exclude-standard \
+            | while read -r nome; do [ -f "$nome" ] && printf "./%s\n" "$nome"; done
+    else
+        find . -type f
+    fi
+}
+
 elenco() {
-    find . -type f \
-        -not -path "./.git/*" -not -path "./docs/*" \
-        -not -path "*/__pycache__/*" -not -name "*.pyc" \
-        -not -name "manifest.md5" -not -name "manifest-install.md5" \
-        -not -name "README.md" -not -name "CHANGELOG.md" -not -name "LICENSE" \
+    candidati \
+        | grep -v -e '^\./\.git/' -e '^\./docs/' -e '/__pycache__/' -e '\.pyc$' \
+                  -e '/\.DS_Store$' \
+                  -e '^\./manifest\.md5$' -e '^\./manifest-install\.md5$' \
+                  -e '^\./README\.md$' -e '^\./CHANGELOG\.md$' -e '^\./LICENSE$' \
         | sed 's|^\./||' | LC_ALL=C sort
 }
 

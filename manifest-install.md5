@@ -1,4 +1,3 @@
-b620bb908f8f69f56713e804c56226c1  .DS_Store
 a17ed8cfaf9bae3390d1f91d9c3000d3  aerei.csv
 08c3469c3a1911510abcd22e0ce19238  aeroporti.csv
 ebdccc3875a93eba4f6eb06f6912436c  allerte.py
@@ -26,7 +25,7 @@ cd21d278edc7b457692724e5c7ddbabd  diagnostica/misura_video.py
 7e9331887bd76e2919bd0866b32c5d6c  diagnostica/prova_piattaforma.py
 c80018172111d5ae281a3496e6cf6de2  diagnostica/prova_regioni.py
 be170879c09d7ab47ba42a55b1a3df1a  diagnostica/prova_schermo.py
-3ce325428f4180017a0ee604c8282b0b  diagnostica/rifai_manifest.sh
+c858ae487c330e29cddf2510644089eb  diagnostica/rifai_manifest.sh
 c36e0875cf83bfdfc43bd9daaa551558  diagnostica/scarica_tdb.sh
 1fafe8f1f25c976ce09b10c613b98f86  diagnostica/schermo_dal_vivo.py
 a508962738ddb4832dd5cca7d6795e9f  diagnostica/traduzioni.tsv
@@ -184,7 +183,7 @@ d1f6103bcc793e09ae4f76dcaec7eef0  templates/sveglia.html
 7029e8aa17fd02a731275a765171bd70  templates/telecamera.html
 8e4da1571d2f55b9211b110179be1607  templates/updates.html
 413c8667bf3de07a3dc1d6e12b12f8b9  templates/video.html
-d1d4a8935e6bfbeffd5749a680d93472  version.py
+8ca0b716f1fafde1b7bf424f0882e0e6  version.py
 867d737fa214c4afec86d9e9220ce9c1  vibra.py
 c436ce6aa38b09ed7a88886909dc5d2e  webcam.py
 34a4a0915d1dd2d06d0c41223dfd65e6  webui.py
